@@ -31,3 +31,4 @@ rustc-ice-*.txt
 
 #local
 local/
+.DS_Store
