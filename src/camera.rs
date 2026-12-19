@@ -10,7 +10,7 @@ pub struct CameraPlugin;
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, (spawn_camera, initialize_cursor))
-            .add_systems(Update, (mouse_drag, mouse_scroll));
+            .add_systems(Update, (mouse_drag, mouse_scroll, update_cursor));
     }
 }
 
@@ -29,18 +29,11 @@ fn spawn_camera(mut commands: Commands) {
 }
 
 fn mouse_drag(
-    mut commands: Commands,
     mouse: Res<ButtonInput<MouseButton>>,
     motion: Res<AccumulatedMouseMotion>,
     mut camera: Single<&mut Transform, With<MainCamera>>,
-    window: Single<Entity, With<PrimaryWindow>>,
 ) {
     if mouse.pressed(MouseButton::Left) {
-        // Set the cursor to grabbing cursor on mouse press.
-        commands
-            .entity(*window)
-            .insert(CursorIcon::System(SystemCursorIcon::Grabbing));
-
         let sensitivity = 0.2;
 
         let delta = motion.delta;
@@ -50,13 +43,20 @@ fn mouse_drag(
             camera.translation.z -= delta.y * sensitivity;
         }
     }
+}
 
-    if mouse.just_released(MouseButton::Left) {
-        // Set the cursor to grab cursor on mouse release.
-        commands
-            .entity(*window)
-            .insert(CursorIcon::System(SystemCursorIcon::Grab));
-    }
+fn update_cursor(
+    mut commands: Commands,
+    window: Single<Entity, With<PrimaryWindow>>,
+    mouse: Res<ButtonInput<MouseButton>>,
+) {
+    let cursor = if mouse.pressed(MouseButton::Left) {
+        SystemCursorIcon::Grabbing
+    } else {
+        SystemCursorIcon::Grab
+    };
+
+    commands.entity(*window).insert(CursorIcon::System(cursor));
 }
 
 fn mouse_scroll(
