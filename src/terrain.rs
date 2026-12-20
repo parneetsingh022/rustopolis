@@ -1,5 +1,7 @@
 use bevy::prelude::*;
 
+use crate::config::{CELL_SIZE, MAP_HEIGHT, MAP_WIDTH};
+
 pub struct TerrainPlugin;
 
 #[derive(Component)]
@@ -17,7 +19,13 @@ fn spawn_terrain(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
-        Mesh3d(meshes.add(Plane3d::default().mesh().size(256.0, 256.0))),
+        Mesh3d(
+            meshes.add(
+                Plane3d::default()
+                    .mesh()
+                    .size(MAP_WIDTH as f32 * CELL_SIZE, MAP_HEIGHT as f32 * CELL_SIZE),
+            ),
+        ),
         MeshMaterial3d(materials.add(StandardMaterial {
             base_color: Color::srgb(0.36, 0.58, 0.24),
             perceptual_roughness: 1.0,

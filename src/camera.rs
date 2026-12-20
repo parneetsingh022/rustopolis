@@ -33,8 +33,9 @@ fn mouse_drag(
     motion: Res<AccumulatedMouseMotion>,
     mut camera: Single<&mut Transform, With<MainCamera>>,
 ) {
-    if mouse.pressed(MouseButton::Left) {
-        let sensitivity = 0.2;
+    if mouse.pressed(MouseButton::Right) {
+        // sensitivity = base_sensitivity * (current_height/reference_height)
+        let sensitivity = 0.08 * (camera.translation.y / 50.0);
 
         let delta = motion.delta;
 
@@ -50,7 +51,7 @@ fn update_cursor(
     window: Single<Entity, With<PrimaryWindow>>,
     mouse: Res<ButtonInput<MouseButton>>,
 ) {
-    let cursor = if mouse.pressed(MouseButton::Left) {
+    let cursor = if mouse.pressed(MouseButton::Right) {
         SystemCursorIcon::Grabbing
     } else {
         SystemCursorIcon::Grab
