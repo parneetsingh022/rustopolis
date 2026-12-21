@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 
-use crate::config::{CELL_SIZE, MAP_HEIGHT, MAP_WIDTH};
+use crate::{
+    config::{CELL_SIZE, MAP_HEIGHT, MAP_WIDTH},
+    placement::SelectedBuilding,
+};
 
 #[derive(Debug, Default, Clone)]
 pub struct Cell {
@@ -124,7 +127,12 @@ impl Plugin for GridPlugin {
     }
 }
 
-fn draw_grid(mut gizmos: Gizmos, grid: Res<Grid>) {
+fn draw_grid(mut gizmos: Gizmos, grid: Res<Grid>, selected: Res<SelectedBuilding>) {
+    // Hide the grid if nothing is selected to be placed.
+    if selected.current().is_none() {
+        return;
+    }
+
     let half_width = grid.width as f32 * CELL_SIZE / 2.0;
     let half_height = grid.height as f32 * CELL_SIZE / 2.0;
 
