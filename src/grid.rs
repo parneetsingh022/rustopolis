@@ -87,6 +87,32 @@ impl Grid {
 
         Vec3::new(world_x, 0.0, world_z)
     }
+
+    pub fn can_place(&self, x: usize, z: usize, size: UVec2) -> bool {
+        for dx in 0..size.x as usize {
+            for dz in 0..size.y as usize {
+                let Some(cell) = self.get(x + dx, z + dz) else {
+                    return false;
+                };
+
+                if cell.occupied_by.is_some() {
+                    return false;
+                }
+            }
+        }
+
+        true
+    }
+
+    pub fn occupy(&mut self, x: usize, z: usize, size: UVec2, entity: Entity) {
+        for dx in 0..size.x as usize {
+            for dz in 0..size.y as usize {
+                if let Some(cell) = self.get_mut(x + dx, z + dz) {
+                    cell.occupied_by = Some(entity);
+                }
+            }
+        }
+    }
 }
 
 pub struct GridPlugin;

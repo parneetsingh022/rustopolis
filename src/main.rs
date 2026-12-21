@@ -1,3 +1,4 @@
+mod building;
 mod camera;
 mod config;
 mod grid;
